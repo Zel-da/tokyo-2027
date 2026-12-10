@@ -408,6 +408,14 @@ function infoHTML(){
       <table>${cost}<tr class="sum"><td>1인 합계</td><td class="n">${COST.total}</td></tr><tr class="sum"><td>4인 합계</td><td class="n">${COST.total4}</td></tr></table>
       <p class="small" style="margin-top:10px">${COST.note}</p></div></details>
     ${tips}
+    <details class="fold"><summary>할인 정리 (12/10 조사)</summary><div class="inner"><ul style="padding-left:18px">
+<li><b>입장권</b>: 공식 웹이 가장 쌈. 미쓰비시 이치고칸 창구 <b>터너전 세트권 ¥4,300</b>(1인 ¥400↓). 관광 묶음 패스(클룩 패스 등)는 시부야 스카이 미포함·예약 후 환불 불가라 우리 일정엔 손해.</li>
+<li><b>교통</b>: 패스 사지 말고 Suica로. 공항철도·도부·JR이 운임의 74%라 지하철 패스는 모두 손해(4인 ¥600~8,000).</li>
+<li><b>신한 JCB</b>: 2027-01-01부터 일본 20% 캐시백(돈키 ¥15,000↑ 카드당 최대 ¥3,000). 출국 전 응모.</li>
+<li><b>하나 트래블로그+ 신용</b>: 돈키·유니클로 10만원↑ ₩1만, 편의점 2만원↑ ₩5천 (해외 신용결제로 설정).</li>
+<li><b>돈키호테</b> LIVE JAPAN 쿠폰 5~7%(실시간 바코드) · <b>빅카메라</b> 최대 7% · <b>마츠키요</b> 3~7% · <b>세이부 이케부쿠로</b> 5%(QR+여권, ¥1,000↑) · <b>미쓰코시</b> 게스트카드 5%(면세카운터 여권).</li>
+<li><b>면세</b>: 11/1부터 환급 방식. 같은 날 같은 매장 세전 ¥5,000↑ 한 사람 명의로 모으고, <b>1/3 공항 체크인 전</b> 세관 단말에 여권 → 환급.</li>
+<li><b>결제</b>: 항상 엔화(JPY)로. 원화 결제는 3~8% 더 나가요.</li></ul></div></details>
     <details class="fold" open><summary>1/1~1/3 정월에 해 볼 것</summary><div class="inner"><p class="small" style="margin:0 0 8px">✅는 일정에 이미 들어 있어요. ➕는 지나가다 하면 좋은 것들이에요.</p><ul style="list-style:none;padding:0">${NEWYEAR.map(x=>`<li style="margin:8px 0">${x[2]?"✅":"➕"} <b>${x[0]}</b><br><span class="small">${x[1]}</span></li>`).join("")}</ul></div></details>
     <details class="fold"><summary>일본어 보여주기 카드</summary><div class="inner"><p class="small" style="margin:0 0 10px">누르면 화면 가득 크게 떠요. 점원에게 보여 주세요.</p><div class="phr"><button data-show="0"><b>4명입니다</b>4人です</button><button data-show="1"><b>예약했어요</b>予約しています</button><button data-show="2"><b>계산해 주세요</b>お会計お願いします</button><button data-show="3"><b>카드 되나요?</b>カードは使えますか？</button><button data-show="4"><b>화장실은 어디예요?</b>トイレはどこですか？</button><button data-show="5"><b>면세 되나요?</b>免税できますか？</button><button data-show="6"><b>이거 주세요</b>これをください</button><button data-show="7"><b>포장해 주세요</b>持ち帰りでお願いします</button><button data-show="8"><b>이 주소로 가 주세요 (숙소)</b>このホテルまでお願いします</button></div></div></details>
     <details class="fold"><summary>폰에 앱처럼 추가하기 · 오프라인</summary><div class="inner"><ul>
