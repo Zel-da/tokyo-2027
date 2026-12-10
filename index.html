@@ -186,6 +186,7 @@ details.fold .inner li{margin:4px 0}
 .kv dd{margin:0}
 .big{font-size:30px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .small{font-size:12.5px;color:var(--mute)}
+.vote{margin:14px 0 4px}.vq{margin:0 0 6px}.vopt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}.vopt b{display:block}.vopt .small{display:block;margin-top:2px}.vopt[aria-pressed=true]{border:2px solid var(--acc);background:var(--acc-soft)}.vwho{display:block;font-size:12.5px;font-weight:600;color:var(--acc);margin-top:4px}
 .spark{width:100%;height:70px;display:block;margin-top:8px}
 .spark .ln{fill:none;stroke:var(--ink);stroke-width:1.6}
 .spark .lo{fill:var(--acc)}
@@ -339,6 +340,7 @@ function prepHTML(){
   return `<section class="view" id="v-prep" hidden>
     <h2>출발 전 준비</h2><p class="lead">누가 체크하든 가족 모두에게 같이 보여요.</p>
     <div class="card"><h4>체크할 때 표시할 내 이름</h4><input class="name" id="nick" maxlength="8" placeholder="예: 엄마"><p class="small" id="sync" style="margin:8px 0 0"></p></div>
+    ${voteHTML()}
     <div class="prog"><div class="bar"><i data-bar="prep"></i></div><span data-cnt="prep"></span></div>
     <h3>예약 · 할 일</h3><ul class="list">${PREP.map(simpleRow).join("")}</ul>
     ${bookHTML()}
@@ -483,7 +485,7 @@ function toggle(id){
 function setSync(t){const el=$("#sync"); if(el) el.textContent=t}
 function startSync(){
   if(!FIREBASE_CONFIG||!window.firebase){setSync("지금은 체크가 이 기기에만 저장돼요.");return}
-  try{firebase.initializeApp(FIREBASE_CONFIG);const fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}col=fs.collection("checks");mode="shared"}
+  try{firebase.initializeApp(FIREBASE_CONFIG);const fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}col=fs.collection("checks");mode="shared";try{startVotes(fs)}catch(e){}}
   catch(e){setSync("공유 설정에 문제가 있어서 이 기기에만 저장돼요.");return}
   setSync("가족 체크를 불러오는 중이에요.");
   const timer=setTimeout(()=>setSync("연결이 늦어요. 연결되면 자동으로 맞춰져요."),10000);
@@ -492,6 +494,61 @@ function startSync(){
     checks=next;paintChecks();lsSet(LS_KEY,checks);
     if(!snap.metadata.fromCache){clearTimeout(timer);setSync("가족과 실시간으로 공유 중이에요.")}else setSync("오프라인이에요. 연결되면 자동으로 맞춰져요.");
   },()=>{clearTimeout(timer);setSync("공유 데이터를 불러오지 못해 이 기기에만 저장돼요.");mode="local"});
+}
+
+
+const DECIDE=[{"id": "aqua", "q": "1/1 저녁: 스미다 수족관 넣을까?", "opts": [["yes", "넣기 · 패키지 1인 ¥6,600", "스카이트리(350+450층) + 스미다 수족관. 4인 ¥26,400 (약 ₩217,000). 저녁 먹고 19:00~20:00 펭귄·해파리를 보고 20:30쯤 숙소 도착. 따로 사는 것보다 4인 ¥2,000 저렴해요."], ["no", "빼기 · 스카이트리만 1인 ¥4,400", "4인 ¥17,600 (약 ₩145,000). 저녁 먹고 바로 숙소로 가서 19:45쯤 쉬어요. 첫날 새벽 출발이라 체력을 아낄 수 있어요."]]}, {"id": "sky450", "q": "스카이트리 450층(전망 회랑)까지 올라갈까?", "note": "수족관 패키지를 고르면 450층이 자동으로 포함돼요.", "opts": [["set", "350+450층 · 1인 ¥4,400", "4인 ¥17,600 (약 ₩145,000). 유리 회랑을 걸어 451m 최고점까지. 사람이 적고 일몰·후지산이 가장 잘 보여요."], ["deck", "350층만 · 1인 ¥3,200", "4인 ¥12,800 (약 ₩105,000). 350층 전망 + 340층 유리 바닥만 봐도 충분히 좋아요. 4인 ₩40,000 절약."]]}, {"id": "d3am", "q": "1/3 오전 어디로 갈까?", "note": "최종 선택은 3일 탭 '오전 일정 고르기' 버튼으로 바꿔요.", "opts": [["a", "A · 팀랩 플래닛 (도요스)", "1인 ¥3,800~ (4인 약 ₩125,000~). 물에 발을 담그고 걷는 몰입형 디지털 아트. 무릎까지 걷어 올리는 바지 필요. 예약 필수."], ["b", "B · 국립서양미술관 터너전 (우에노)", "1인 ¥2,400 (이치고칸 세트권이면 실질 ¥2,000, 4인 약 ₩66,000~79,000). 영국 화가 터너의 풍경화 특별전 + 세계유산 건물 + 로댕 정원. 예약 없음."], ["c", "C · 우에노·간다묘진·아키하바라 관광", "1인 약 ¥500 + 점심 요시카미 ¥3,000. 미술관 상설전 1시간 → 정월 참배(간다묘진) → 아키하바라 거리. 많이 걸어요(+4km)."]]}, {"id": "chii", "q": "1/2 저녁: 이케부쿠로 치이카와 팝업 들를까?", "opts": [["go", "들르기 · 17:30~18:40", "입장 무료, 교통 1인 ¥380. 치이카와 포켓 공식 굿즈 팝업(세이부 1층). 16:50에 LINE 정리권 필요. 못 받으면 옆 파르코 치이카와랜드."], ["skip", "빼기 · 시부야 디저트 후 신주쿠", "니시무라 후르츠팔러 과일 파르페 1인 약 ¥2,000 (4인 약 ₩66,000). 이동이 줄어 저녁이 여유로워요."]]}];
+const IDEA_DONE={};
+let votes={},ideas=[],vcol=null,icol=null,ideaErr="";
+function voteHTML(){
+  return `<div class="card" id="votebox"><h4>가족 투표</h4><p class="small" style="margin:0 0 8px">4명 모두 골라 주세요. 다시 누르면 바꿀 수 있어요. 결과는 모두에게 실시간으로 보여요.</p>
+  ${DECIDE.map(d=>`<div class="vote" data-vote="${d.id}"><p class="vq"><b>${esc(d.q)}</b> <span class="small" data-vcnt="${d.id}"></span></p>${d.note?`<p class="small" style="margin:0 0 6px">${esc(d.note)}</p>`:""}
+    ${d.opts.map(o=>`<button class="vopt" data-vd="${d.id}" data-vp="${o[0]}" aria-pressed="false"><b>${esc(o[1])}</b><span class="small">${esc(o[2])}</span><span class="vwho" data-vwho="${d.id}:${o[0]}"></span></button>`).join("")}</div>`).join("")}
+  </div>
+  <div class="card" id="ideabox"><h4>하고 싶은 것 · 바꾸고 싶은 것</h4><p class="small" style="margin:0 0 8px">가고 싶은 곳, 먹고 싶은 것, 바꾸고 싶은 일정을 자유롭게 적어 주세요. Claude가 확인해서 일정에 반영하고 결과를 여기에 적어요.</p>
+  <textarea id="ideatext" maxlength="300" rows="3" placeholder="예: 둘째 날 저녁에 초밥 먹고 싶어요" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)"></textarea>
+  <button id="ideasend" style="margin-top:8px;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px">보내기</button> <span class="small" id="ideamsg"></span>
+  <ul class="ideas" id="idealist" style="list-style:none;padding:0;margin:10px 0 0"></ul></div>`;
+}
+function vkey(d,n){return d+"__"+n.replace(/[\/.#\[\]]/g,"_")}
+function paintVotes(){
+  const me=myName();
+  DECIDE.forEach(d=>{
+    const vs=Object.values(votes).filter(v=>v.d===d.id);
+    const c=$(`[data-vcnt="${d.id}"]`);
+    const cnt={};vs.forEach(v=>{(cnt[v.pick]=cnt[v.pick]||[]).push(v.who)});
+    let top=null,tn=0,tie=false;Object.entries(cnt).forEach(([k,a])=>{if(a.length>tn){top=k;tn=a.length;tie=false}else if(a.length===tn)tie=true});
+    if(c)c.textContent=`· ${vs.length}/4명 투표${top&&!tie?` · 지금 1위: ${d.opts.find(o=>o[0]===top)[1].split(" · ")[0]}`:tie&&tn?" · 동점":""}`;
+    d.opts.forEach(o=>{
+      const w=$(`[data-vwho="${d.id}:${o[0]}"]`),list=cnt[o[0]]||[];
+      if(w)w.textContent=list.length?`${list.length}표 · ${list.join(", ")}`:"";
+      const b=$(`[data-vd="${d.id}"][data-vp="${o[0]}"]`);if(b)b.setAttribute("aria-pressed",String(!!(me&&votes[vkey(d.id,me)]&&votes[vkey(d.id,me)].pick===o[0])));
+    });
+  });
+}
+function vote(did,pick){
+  const n=myName();if(!n){askName(()=>vote(did,pick));return}
+  const id=vkey(did,n),doc={d:did,who:n,pick,at:Date.now()};
+  votes={...votes,[id]:doc};paintVotes();
+  if(vcol)vcol.doc(id).set(doc).catch(()=>{const m=$("#ideamsg");setSync("투표를 저장하지 못했어요. 잠시 후 다시 눌러 주세요.")});
+}
+function paintIdeas(){
+  const ul=$("#idealist");if(!ul)return;
+  if(ideaErr){ul.innerHTML=`<li class="small">${esc(ideaErr)}</li>`;return}
+  ul.innerHTML=ideas.map(x=>{const r=IDEA_DONE[x.id];const t=new Date(x.at||0);return `<li style="margin:10px 0;padding-top:8px;border-top:1px solid var(--line)"><span class="small">${esc(x.who||"")} · ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</span><br>${esc(x.text||"")}<br><span class="small">${r?"✅ "+esc(r):"⏳ Claude 확인 대기"}</span></li>`}).join("")||'<li class="small">아직 없어요.</li>';
+}
+function sendIdea(){
+  const ta=$("#ideatext"),txt=ta.value.trim().slice(0,300),m=$("#ideamsg");if(!txt)return;
+  const n=myName();if(!n){askName(sendIdea);return}
+  if(!icol){m.textContent="지금은 보낼 수 없어요(공유 연결 안 됨).";return}
+  m.textContent="보내는 중…";
+  icol.add({who:n,text:txt,at:Date.now()}).then(()=>{ta.value="";m.textContent="보냈어요."}).catch(()=>{m.textContent="보내지 못했어요. 잠시 후 다시 해 주세요."});
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".vopt");if(b){vote(b.dataset.vd,b.dataset.vp);return}if(e.target.id==="ideasend")sendIdea()});
+function startVotes(fs){
+  vcol=fs.collection("votes");icol=fs.collection("ideas");
+  vcol.onSnapshot(s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());votes=n;paintVotes()},()=>{const c=$("#votebox .small");if(c)c.textContent="투표 저장소가 아직 열리지 않았어요."});
+  icol.orderBy("at","desc").limit(60).onSnapshot(s=>{ideaErr="";ideas=s.docs.map(d=>({id:d.id,...d.data()}));paintIdeas()},()=>{ideaErr="제안 저장소가 아직 열리지 않았어요.";paintIdeas()});
 }
 
 /* ================= 지금 · D-day ================= */
